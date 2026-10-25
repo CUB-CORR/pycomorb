@@ -244,7 +244,7 @@ def CharlsonComorbidity_10year_survival(
         age_col (str, optional): Column name containing patient ages. Defaults to ``"age"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str | None, optional): Column name with ICD version labels when ``icd_version`` is ``"icd9_10"``.
-        implementation (str, optional): Charlson definition set passed to :func:`CharlsonComorbidityIndex`. Defaults to ``"quan"``.
+        implementation (str, optional): Charlson definition set passed to ``CharlsonComorbidityIndex``. Defaults to ``"quan"``.
         precalculated_df (bool, optional): If ``True``, assumes ``df`` already includes a ``"Charlson Age-Comorbidity Score"`` column. Defaults to ``False``.
 
     Returns:
