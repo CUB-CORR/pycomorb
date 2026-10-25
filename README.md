@@ -21,11 +21,9 @@ As a special feature, it also implements the history of the German Modification 
 
 ## Supported Variants
 
-See [common/README.md](https://github.com/CUB-CORR/pycomorb/blob/main/common/README.md) for more details and references.
+Details, options and category names are in the [documentation](https://cub-corr.github.io/pycomorb/scores/); references in [common/README.md](https://github.com/CUB-CORR/pycomorb/blob/main/common/README.md).
 
 ### Charlson Comorbidity Index
-
-Categories are: `Myocardial infarction`, `Congestive heart failure`, `Peripheral vascular disease`, `Cerebrovascular disease`, `Dementia`, `Chronic pulmonary disease`, `Rheumatic disease`, `Peptic ulcer disease`, `Mild liver disease`, `Diabetes without chronic complication`, `Diabetes with chronic complication`, `Hemiplegia or paraplegia`, `Renal disease`, `Any malignancy, including lymphoma and leukemia, except malignant neoplasm of skin`, `Moderate or severe liver disease`, `Metastatic solid tumor`, `AIDS/HIV`. The Danish/Thygesen variant instead keeps `Any tumor`, `Leukemia`, and `Lymphoma` as three separate categories, as in the original 1987 Charlson paper.
 
 - **Mappings**:
   - Deyo et al. 1992 ([Deyo 1992](https://doi.org/10.1016/0895-4356(92)90133-8)) – ICD-9-CM (`implementation="deyo"`)
@@ -47,8 +45,6 @@ Categories are: `Myocardial infarction`, `Congestive heart failure`, `Peripheral
 
 ### Elixhauser Comorbidity Index
 
-Categories are: `Congestive heart failure`, `Cardiac arrhythmias`, `Valvular disease`, `Pulmonary circulation disorders`, `Peripheral vascular disorders`, `Hypertension uncomplicated`, `Hypertension complicated`, `Paralysis`, `Other neurological disorders`, `Chronic pulmonary disease`, `Diabetes uncomplicated`, `Diabetes complicated`, `Hypothyroidism`, `Renal failure`, `Liver disease`, `Peptic ulcer disease excluding bleeding`, `AIDS/HIV`, `Lymphoma`, `Metastatic cancer`, `Solid tumor without metastasis`, `Rheumatoid arthritis/collagen vascular diseases`, `Coagulopathy`, `Obesity`, `Weight loss`, `Fluid and electrolyte disorders`, `Blood loss anemia`, `Deficiency anemia`, `Alcohol abuse`, `Drug abuse`, `Psychoses`, `Depression`.
-
 - **Mappings**:
   - Elixhauser et al. 1998 ([Elixhauser 1998](https://doi.org/10.1097/00005650-199801000-00004)) – ICD-9-CM (`implementation="elixhauser"`)
   - Quan et al. 2005 ([Quan 2005](https://doi.org/10.1097/01.mlr.0000182534.19832.83)) – ICD-9-CM and ICD-10 (`implementation="quan"`)
@@ -63,8 +59,6 @@ Categories are: `Congestive heart failure`, `Cardiac arrhythmias`, `Valvular dis
 
 ### Combined Comorbidity Score
 
-Categories are: `Alcohol abuse`, `Any tumor`, `Cardiac arrhythmias`, `Chronic pulmonary disease`, `Coagulopathy`, `Complicated diabetes`, `Congestive heart failure`, `Deficiency anemia`, `Dementia`, `Fluid and electrolyte disorders`, `Hemiplegia`, `HIV/AIDS`, `Hypertension`, `Liver disease`, `Metastatic cancer`, `Peripheral vascular disease`, `Psychosis`, `Pulmonary circulation disorders`, `Renal failure`, `Weight loss`.
-
 - **Mappings**:
   - Gagne et al. 2011 ([Gagne 2011](https://doi.org/10.1016/j.jclinepi.2010.10.004)) – ICD-9-CM (`score="combined"`, `icd_version="icd9"`; Charlson conditions after Romano 1993, Elixhauser conditions after Quan 2005)
   - Sun et al. 2017 ([Sun 2017](https://doi.org/10.1097/MLR.0000000000000824)) – ICD-10-CM (`score="combined"`, `icd_version="icd10"`)
@@ -77,6 +71,16 @@ Categories are: `Alcohol abuse`, `Any tumor`, `Cardiac arrhythmias`, `Chronic pu
   - Gilbert et al. 2018 ([Gilbert 2018](https://doi.org/10.1016/S0140-6736(18)30668-8)) – ICD-10 (`score="hfrs"`)
 - **Weights**:
   - Gilbert et al. 2018 ([Gilbert 2018](https://doi.org/10.1016/S0140-6736(18)30668-8)) (`score="hfrs"`)
+
+## Documentation
+
+Full documentation, including all supported variants, options, ICD modification handling and reporting, is at **<https://cub-corr.github.io/pycomorb/>**:
+
+- [Scores](https://cub-corr.github.io/pycomorb/scores/): mappings, weights and categories of every variant
+- [Input and output](https://cub-corr.github.io/pycomorb/input-output/)
+- [ICD modification](https://cub-corr.github.io/pycomorb/icd-modification/): year-specific ICD-10-GM and ICD-10-CM mappings
+- [Reporting](https://cub-corr.github.io/pycomorb/reporting/): document the exact definition behind a score
+- [References](https://cub-corr.github.io/pycomorb/references/)
 
 ## Installation
 
@@ -111,51 +115,14 @@ charlson = comorbidity(
 )
 ```
 
-See the docstrings in each module for details on arguments and supported variants.
+See the [documentation](https://cub-corr.github.io/pycomorb/) for all arguments and supported variants.
 
 ### Reporting
 
-`comorbidity_reporting` documents the exact definition behind a score: a methods table to paste into a manuscript, plus the weights, code list and hierarchy rules used. With `path`, it writes them to a folder. `read_reporting` reads such a folder back into arguments for a `"custom"` index, so a published definition can be reused.
+`comorbidity_reporting` documents the exact definition behind a score: a methods table to paste into a manuscript, plus the weights, code list and hierarchy rules used. `read_reporting` reads such a folder back, so a published definition can be reused as a `"custom"` index. See the [reporting documentation](https://cub-corr.github.io/pycomorb/reporting/).
 
-```python
-from pycomorb import comorbidity, comorbidity_reporting, read_reporting
-
-template, weights, codes, hierarchy = comorbidity_reporting(
-    "charlson",
-    implementation="quan",
-    icd_version="icd10",
-    path="charlson_report",  # Writes template.md, weights.csv, codes.csv, hierarchy.csv
-    data_sources="Example EHR",  # Optional study information
-    look_back_period="1 year",
-)
-
-# Recompute the score from the reported definition
-custom = comorbidity("custom", df, id_col="id", code_col="code", **read_reporting("charlson_report"))
-```
-
-The resulting `template.md` (study information you don't pass stays empty, to be filled in by hand):
-
-| domain | information |
-|---|---|
-| Data source(s) | Example EHR |
-| Method of data extraction | |
-| Comorbidity weighting reference | Charlson et al. (1987) |
-| Comorbidity weighting list | weights.csv |
-| Disease classification system | ICD-10 |
-| Disease code reference | Quan et al. (2005) |
-| Disease code list | codes.csv |
-| Coding practice | |
-| Age adjustment | Age points: 0 (<50 years), 1 (50-59), 2 (60-69), 3 (70-79), 4 (>=80) |
-| Hierarchy rules | 'Diabetes with chronic complication' replaces 'Diabetes without chronic complication'; 'Moderate or severe liver disease' replaces 'Mild liver disease'; 'Metastatic solid tumor' replaces 'Any malignancy, including lymphoma and leukemia, except malignant neoplasm of skin' |
-| Look-back period | 1 year |
-| Timing of data extraction | |
-| Software | pycomorb 1.20261001.1 |
-
-### License and Documentation
-
----
+## License and citation
 
 - Free software: MIT license (see [LICENSE](https://github.com/CUB-CORR/pycomorb/blob/main/LICENSE))
 - Citation: see [CITATION.cff](https://github.com/CUB-CORR/pycomorb/blob/main/CITATION.cff) (GitHub "Cite this repository" button)
-- Documentation: <https://cub-corr.github.io/pycomorb/>
 - Data sources and attributions (incl. BfArM ICD-10-GM): see [NOTICE](https://github.com/CUB-CORR/pycomorb/blob/main/NOTICE); variant references in [common/README.md](https://github.com/CUB-CORR/pycomorb/blob/main/common/README.md)
