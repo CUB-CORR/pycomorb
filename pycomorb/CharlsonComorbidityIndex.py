@@ -115,7 +115,7 @@ def CharlsonComorbidityIndex(
         age_col (str, optional): Column name containing patient ages (age points are only added for ``weights="charlson"``). Defaults to ``"age"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels when ``icd_version`` is ``"icd9_10"``. Defaults to ``None``.
-        year_col (str, optional): Column name with each record's ICD-10-GM catalogue year. Required when ``implementation`` is ``"sokolowski"`` (ignored otherwise), since that mapping is year-specific. Defaults to ``None``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Required when ``implementation`` is ``"sokolowski"`` (year-specific), ignored otherwise. Defaults to ``None``.
         implementation (str, optional): Definition set to use; ``"quan"``, ``"deyo"``, ``"romano"``, ``"dhoore"``, ``"australia"``, ``"sweden"``, ``"rcs"``, ``"uk_shmi"``, ``"sokolowski"``, or ``"thygesen"``. Defaults to ``"quan"``.
         weights (str, optional): Weighting scheme; one of ``"charlson"``, ``"schneeweiss"``, ``"rcs"``, ``"quan"``, or ``"uk_shmi"``. The ``"rcs"`` and ``"uk_shmi"`` implementations always use their own weights. Defaults to ``"charlson"``.
         return_categories (bool, optional): If ``True``, includes indicator columns for each CCI category. Defaults to ``False``.

@@ -22,7 +22,7 @@ Options shared by all scores:
 |---|---|---|
 | `id_col`, `code_col` | `"id"`, `"code"` | Patient identifier and ICD code columns (one row per patient and code) |
 | `age_col` | `"age"` | Age in years. Required for `charlson` only |
-| `year_col` | `"year"` | Year of the code. Required for the year-specific implementations below and for [ICD modification](icd-modification.md) |
+| `year_col` | `"year"` | ICD catalogue year of each record. Required for the year-specific implementations below and for [ICD modification](icd-modification.md) |
 | `icd_version` | `"icd10"` | `"icd9"`, `"icd10"` or `"icd9_10"` (the latter needs `icd_version_col` with the values `"ICD-9"` / `"ICD-10"` per row) |
 | `return_categories` | `False` | Also return one 0/1 column per category (and `Age Score` for Charlson) |
 

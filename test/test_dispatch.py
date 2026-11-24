@@ -1,5 +1,6 @@
 """The comorbidity() entry point: score names, defaults, column names, input and output types."""
 
+import polars as pl
 import pytest
 from helpers import (
     ANY_VERSION,
@@ -121,3 +122,27 @@ def test_scoring_does_not_mutate_the_input(v, df, to_frame):
     for s in ANY_VERSION:
         pc.comorbidity(s, d, icd_version=v)
     assert d.equals(before)
+
+
+@pytest.mark.parametrize(
+    "score,impl,v",
+    [
+        ("charlson", "quan", "icd10"),
+        ("charlson", "australia", "icd10"),
+        ("elixhauser", "quan", "icd10"),
+        ("elixhauser", "ahrq_icd9", "icd9"),
+    ],
+)
+def test_year_col_ignored_by_year_independent_implementations(score, impl, v, to_frame):
+    d = ICD9 if v == "icd9" else ICD10
+    kw = dict(implementation=impl, icd_version=v)
+    without = pc.comorbidity(score, to_frame(d.drop("year")), **kw)
+    with_year = pc.comorbidity(score, to_frame(d), **kw)
+    assert ids(without) == ids(with_year)
+    assert without.sort_values("id").reset_index(drop=True).equals(with_year.sort_values("id").reset_index(drop=True)) if is_pandas(without) else without.sort("id").equals(with_year.sort("id"))
+
+
+def test_null_year_is_rejected_for_year_specific_implementations(to_frame):
+    d = ICD10.with_columns(year=pl.when(pl.int_range(pl.len()) == 0).then(None).otherwise(pl.col("year")))
+    with pytest.raises(BAD):
+        pc.comorbidity("charlson", to_frame(d), implementation="sokolowski")

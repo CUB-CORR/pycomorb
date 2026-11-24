@@ -73,7 +73,7 @@ def comorbidity(
         id_col (str, optional): Column name containing unique identifiers. Defaults to ``"id"``.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
         age_col (str, optional): Column name containing patient ages (required for Charlson calculations). Defaults to ``"age"``.
-        year_col (str, optional): Column name containing the year of the ICD code (used when applying ICD modification transfer files). Defaults to ``"year"``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Required for year-specific implementations (``sokolowski``, ``ahrq_icd10``) and ``icd_modification``, ignored otherwise. Defaults to ``"year"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels (required for ``"icd9_10"`` inputs). Defaults to ``None``.
         icd_modification (str, optional): ICD modification to apply (``"icd10gm"`` or ``"icd10cm"``). When provided, codes are mapped to the ``icd_modification_target_year``. Defaults to ``None``.

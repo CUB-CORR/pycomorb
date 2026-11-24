@@ -45,7 +45,7 @@ def get_icdmodification(
         data (pl.DataFrame): Input data containing at least ``code_col`` and ``year_col``.
         transfer_file_path (str | Path): Path to a CSV file with ICD transfer mappings.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
-        year_col (str, optional): Column name containing the year of each ICD code. Defaults to ``"year"``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Defaults to ``"year"``.
         target_year (int, optional): Target year for the mapped ICD codes. Defaults to ``2024``.
 
     Returns:
@@ -117,7 +117,7 @@ def get_icd10gm(
     Args:
         data (pl.DataFrame): Input data containing at least ``code_col`` and ``year_col``.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
-        year_col (str, optional): Column name containing the year of each ICD code. Defaults to ``"year"``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Defaults to ``"year"``.
         target_year (int, optional): Target ICD-10-GM year. Defaults to ``2024``.
 
     Returns:
@@ -147,7 +147,7 @@ def get_icd10cm(
     Args:
         data (pl.DataFrame): Input data containing at least ``code_col`` and ``year_col``.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
-        year_col (str, optional): Column name containing the year of each ICD code. Defaults to ``"year"``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Defaults to ``"year"``.
         target_year (int, optional): Target ICD-10-CM year. Defaults to ``2024``.
 
     Returns:

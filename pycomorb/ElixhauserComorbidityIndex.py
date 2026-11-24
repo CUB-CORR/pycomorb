@@ -84,7 +84,7 @@ def ElixhauserComorbidityIndex(
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels when ``icd_version`` is ``"icd9_10"``. Defaults to ``None``.
-        year_col (str, optional): Column name with each record's diagnosis year. Required when ``implementation`` is ``"ahrq_icd10"`` (ignored otherwise), since its POA-exemption changelog is year-specific. Defaults to ``None``.
+        year_col (str, optional): Column with each record's ICD catalogue year. Required when ``implementation`` is ``"ahrq_icd10"`` (year-specific), ignored otherwise. Defaults to ``None``.
         implementation (str, optional): Definition set to use; ``"quan"``, ``"elixhauser"``, ``"ahrq_icd9"``, or ``"ahrq_icd10"``. Defaults to ``"quan"``.
         weights (str, optional): Weighting scheme; one of ``"van_walraven"``, ``"thompson_30"``, ``"thompson_29"``, ``"ahrq"``, or ``"swiss"``. ``"ahrq"`` uses ``icd_version`` to pick ``ahrq_icd9_weights``/``ahrq_icd10_weights``; ``implementation="ahrq_icd9"``/``"ahrq_icd10"`` enforce it regardless of this argument. Defaults to ``"van_walraven"``.
         return_categories (bool, optional): If ``True``, includes indicator columns for each Elixhauser category. Defaults to ``False``.

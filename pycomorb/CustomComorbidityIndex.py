@@ -77,7 +77,7 @@ def CustomComorbidityIndex(
         weight_col_name (str, optional): Column name with weights inside ``definition_data``. Defaults to ``None``.
         score_col_name (str, optional): Column name assigned to the calculated score in the result. Defaults to ``None``.
         mutual_exclusion_rules (list[tuple[str, str]], optional): Pairs of mutually exclusive categories where the second entry is suppressed when the first is present. Defaults to ``None``.
-        year_col (str, optional): Column name with each record's definition-catalogue year (e.g. ICD-10-GM catalogue year). When provided, ``definition_data`` must include a ``year`` column, and a code only matches a category as of the definition row's year onward (``df[year_col] >= definitions["year"]``). Defaults to ``None`` (year-independent matching, the historical behavior).
+        year_col (str, optional): Column with each record's ICD catalogue year. When provided, ``definition_data`` must include a ``year`` column, and a code only matches a category as of the definition row's year onward (``df[year_col] >= definitions["year"]``). Defaults to ``None`` (year-independent matching, the historical behavior).
         return_categories (bool, optional): If ``True``, includes indicator columns for each matched category. Defaults to ``False``.
 
     Returns:
@@ -187,6 +187,7 @@ def CustomComorbidityIndex(
             on=code_col,
         )
         if year_aware:
+            assert df[year_col].null_count() == 0, f"Column '{year_col}' (year) must not contain missing values for year-specific definitions." # fmt: skip
             matches = matches.filter(pl.col(year_col) >= pl.col("since"))
 
         masks_by_id = matches.group_by(id_col).agg(pl.col("bit").bitwise_or().alias("mask"))
