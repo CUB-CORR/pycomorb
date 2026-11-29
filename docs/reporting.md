@@ -36,7 +36,7 @@ The call above writes four files. `template.md` is the methods table to paste in
 | Hierarchy rules | 'Diabetes with chronic complication' replaces 'Diabetes without chronic complication'; 'Moderate or severe liver disease' replaces 'Mild liver disease'; 'Metastatic solid tumor' replaces 'Any malignancy, including lymphoma and leukemia, except malignant neoplasm of skin' |
 | Look-back period | 1 year |
 | Timing of data extraction | |
-| Software | pycomorb 1.20261001.1 |
+| Software | pycomorb 1.20261001.2 |
 
 </div>
 

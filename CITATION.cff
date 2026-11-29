@@ -34,6 +34,6 @@ keywords:
   - health informatics
   - polars
   - python
-version: "1.20261001.1"
-date-released: "2026-10-15"
+version: "1.20261001.2"
+date-released: "2026-11-29"
 doi: 10.5281/zenodo.23436346
