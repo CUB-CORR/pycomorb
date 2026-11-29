@@ -76,7 +76,7 @@ def comorbidity(
         year_col (str, optional): Column with each record's ICD catalogue year. Required for year-specific implementations (``sokolowski``, ``ahrq_icd10``) and ``icd_modification``, ignored otherwise. Defaults to ``"year"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels (required for ``"icd9_10"`` inputs). Defaults to ``None``.
-        icd_modification (str, optional): ICD modification to apply (``"icd10gm"`` or ``"icd10cm"``). When provided, codes are mapped to the ``icd_modification_target_year``. Defaults to ``None``.
+        icd_modification (str, optional): ICD modification to apply (``"icd10gm"`` or ``"icd10cm"``). When provided, codes are mapped to the ``icd_modification_target_year``. Cannot be combined with the year-specific implementations ``sokolowski`` and ``ahrq_icd10``. Defaults to ``None``.
         icd_modification_target_year (int, optional): Target year for ICD modification mappings (ICD-10-GM: 2004-2026, ICD-10-CM: 2015-2027). Defaults to the earliest year of the chosen modification (``2004`` for ``"icd10gm"``, ``2015`` for ``"icd10cm"``).
         implementation (str, optional): Implementation variant for the selected score (for example ``"quan"``, ``"deyo"``, ``"elixhauser"``). Defaults to ``None``.
         weights (str, optional): Weighting scheme for the Charlson and Elixhauser indices (e.g. ``"quan"``, ``"van_walraven"``). Defaults to ``None``, which selects the score's default.
@@ -91,7 +91,7 @@ def comorbidity(
         pl.DataFrame | pd.DataFrame: DataFrame containing the calculated score and, when ``return_categories`` is ``True``, the category indicators. If the input was a pandas DataFrame, the output matches that type.
 
     Raises:
-        ValueError: If the requested ``score`` or ``icd_modification`` is not supported, or if a Charlson calculation lacks ``age_col``.
+        ValueError: If the requested ``score`` or ``icd_modification`` is not supported, if ``icd_modification`` is combined with a year-specific implementation (``sokolowski``, ``ahrq_icd10``), or if a Charlson calculation lacks ``age_col``.
 
     Examples:
         Compute a Charlson score with category indicators and automatic ICD-10-GM harmonization:

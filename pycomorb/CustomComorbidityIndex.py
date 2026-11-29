@@ -86,20 +86,19 @@ def CustomComorbidityIndex(
     Patients without a usable code are kept with all categories 0.
 
     Raises:
-        AssertionError: If required columns or definitions are missing, or if ``icd_version`` and ``icd_version_col`` are inconsistent.
-        ValueError: If ``code_col`` holds numbers instead of strings, or if ``mutual_exclusion_rules`` name a category that is not in the definitions.
+        ValueError: If required columns or definitions are missing, if ``icd_version`` and ``icd_version_col`` are inconsistent, if ``year_col`` has missing values, if ``code_col`` holds numbers instead of strings, or if ``mutual_exclusion_rules`` name a category that is not in the definitions.
     """
 
     # Input validation
-    assert icd_version in [
-        "icd9",
-        "icd10",
-        "icd9_10",
-    ], f"icd_version must be one of: 'icd9', 'icd10', or 'icd9_10'. Got '{icd_version}'."
-    assert id_col in df.columns, f"Column '{id_col}' (ID) must be present in input DataFrame." # fmt: skip
-    assert code_col in df.columns, f"Column '{code_col}' (ICD code) must be present in input DataFrame." # fmt: skip
+    if icd_version not in ["icd9", "icd10", "icd9_10"]:
+        raise ValueError(f"icd_version must be one of: 'icd9', 'icd10', or 'icd9_10'. Got '{icd_version}'.")
+    if id_col not in df.columns:
+        raise ValueError(f"Column '{id_col}' (ID) must be present in input DataFrame.") # fmt: skip
+    if code_col not in df.columns:
+        raise ValueError(f"Column '{code_col}' (ICD code) must be present in input DataFrame.") # fmt: skip
     if icd_version == "icd9_10":
-        assert icd_version_col is not None and icd_version_col in df.columns, f"For icd9_10, '{icd_version_col}' (ICD version) column must be present in input DataFrame." # fmt: skip
+        if icd_version_col is None or icd_version_col not in df.columns:
+            raise ValueError(f"For icd9_10, '{icd_version_col}' (ICD version) column must be present in input DataFrame.") # fmt: skip
 
     # Load definitions
     if isinstance(definition_data, Path):
@@ -107,12 +106,10 @@ def CustomComorbidityIndex(
     else:
         definitions = definition_data
 
-    assert (
-        "category" in definitions.columns
-    ), "'category' column not found in definition file."
-    assert (
-        weight_col_name in definitions.columns
-    ), f"'{weight_col_name}' column not found in definition file."
+    if "category" not in definitions.columns:
+        raise ValueError("'category' column not found in definition file.")
+    if weight_col_name not in definitions.columns:
+        raise ValueError(f"'{weight_col_name}' column not found in definition file.")
 
     df = check_code_dtype(df, code_col)
 
@@ -187,7 +184,8 @@ def CustomComorbidityIndex(
             on=code_col,
         )
         if year_aware:
-            assert df[year_col].null_count() == 0, f"Column '{year_col}' (year) must not contain missing values for year-specific definitions." # fmt: skip
+            if df[year_col].null_count() != 0:
+                raise ValueError(f"Column '{year_col}' (year) must not contain missing values for year-specific definitions.") # fmt: skip
             matches = matches.filter(pl.col(year_col) >= pl.col("since"))
 
         masks_by_id = matches.group_by(id_col).agg(pl.col("bit").bitwise_or().alias("mask"))

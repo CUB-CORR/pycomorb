@@ -75,7 +75,7 @@ def test_custom_names(tmp_path):
 
 def test_missing_weight_column(tmp_path):
     f = write(tmp_path, DEFS.drop("weights"))
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         pc.comorbidity("custom", ICD10, definition_data=f)
 
 

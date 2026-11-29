@@ -39,16 +39,19 @@ def HospitalFrailtyRiskScore(
         pl.DataFrame | pd.DataFrame: DataFrame containing ``id_col``, the ``"HFRS Score"`` column, and, when ``return_categories`` is ``True``, category indicators.
 
     Raises:
-        AssertionError: If ``icd_version`` is not ``"icd10"`` or required columns are missing.
+        ValueError: If ``icd_version`` is not ``"icd10"`` or required columns are missing.
     """
 
     is_pandas = isinstance(df, pd.DataFrame)
     if is_pandas:
         df = pl.from_pandas(df)
 
-    assert icd_version == "icd10", "icd_version must be 'icd10' for HFRS."
-    assert id_col in df.columns, f"Column '{id_col}' (ID) must be present in input DataFrame." # fmt: skip
-    assert code_col in df.columns, f"Column '{code_col}' (ICD code) must be present in input DataFrame." # fmt: skip
+    if icd_version != "icd10":
+        raise ValueError("icd_version must be 'icd10' for HFRS.")
+    if id_col not in df.columns:
+        raise ValueError(f"Column '{id_col}' (ID) must be present in input DataFrame.") # fmt: skip
+    if code_col not in df.columns:
+        raise ValueError(f"Column '{code_col}' (ICD code) must be present in input DataFrame.") # fmt: skip
 
     hfrs_df = CustomComorbidityIndex(
         df=df,

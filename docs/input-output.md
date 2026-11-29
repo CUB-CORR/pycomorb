@@ -40,21 +40,25 @@ One row per patient:
 
 ## Warnings and errors
 
+Invalid arguments or data raise a `ValueError`. A missing file in `read_reporting` raises a `FileNotFoundError`. The `UserWarning` cases continue with a changed setting.
+
 <div class="wide-2 wide-3" markdown="1">
 
 | Type | Message | Cause |
 |---|---|---|
-| `ValueError` | Unknown score | `score` is not one of `charlson`, `elixhauser`, `combined` (`gagne`), `hfrs`, `custom` |
-| `ValueError` | Column 'age' (age) must be present in input DataFrame for Charlson calculation | Charlson without `age_col` |
-| `ValueError` | Column 'code' must contain ICD codes as strings | Numeric code column |
-| `AssertionError` | implementation must be one of: … | Unknown `implementation` (or `weights`) |
-| `AssertionError` | Implementation 'sokolowski' requires a 'year_col' column | Year-specific implementation (`sokolowski`, `ahrq_icd10`) without the year column |
-| `AssertionError` | icd_version must be 'icd10' for HFRS | `hfrs` with another ICD version |
-| `AssertionError` | Target year must be between 2015 and 2027 | `icd_modification_target_year` outside the table. The message shows the range of the chosen modification: 2004–2026 for `icd10gm`, 2015–2027 for `icd10cm` |
-| `AssertionError` | All values in column 'code' must start with an uppercase letter (A-Z) | ICD modification on codes that are not ICD-10 (e.g. ICD-9 codes with `icd_version="icd10"`) |
-| `ValueError` | Unknown icd_modification: … | `icd_modification` is not `icd10gm` or `icd10cm` |
+| `ValueError` | `score`, `implementation` or `weights` must be one of: …<br>Unknown score / icd_modification: … | The value is not one of the supported ones. The message lists them |
+| `ValueError` | icd_version must be one of: … | `icd_version` is not `icd9`, `icd10` or `icd9_10`; `hfrs` only accepts `icd10` |
 | `ValueError` | weights='ahrq' requires icd_version 'icd9' or 'icd10' | `weights="ahrq"` with `icd_version="icd9_10"` |
-| `AssertionError` | For icd9_10, … (ICD version) column must be present | `icd_version="icd9_10"` without `icd_version_col` |
+| `ValueError` | Column '…' must be present … | A required column is missing: `id_col`, `code_col`, `age_col` (Charlson), `year_col` (year-specific implementations and ICD modification) or `icd_version_col` (`icd9_10`) |
+| `ValueError` | Column 'year' (year) must not contain missing values … | Missing values in `year_col` for a year-specific implementation, a custom definition with a `year` column, or an ICD modification |
+| `ValueError` | Column 'code' must contain ICD codes as strings | Numeric code column |
+| `ValueError` | All values in column 'code' must start with an uppercase letter (A-Z) | ICD modification on codes that are not ICD-10 (e.g. ICD-9 codes with `icd_version="icd10"`) |
+| `ValueError` | Target year must be between 2015 and 2027 | `icd_modification_target_year` outside the table. The message shows the range of the chosen modification: 2004–2026 for `icd10gm`, 2015–2027 for `icd10cm` |
+| `ValueError` | icd_modification cannot be combined with the year-specific implementation '…' | `icd_modification` together with `sokolowski` or `ahrq_icd10`, which choose their code list by `year_col` |
+| `ValueError` | 'category' column not found in definition file<br>mutual_exclusion_rules refer to unknown categories: … | A [custom](custom.md) definition lacks its category or weight column, or a rule names a category that does not exist |
+| `ValueError` | study_info keys must be among: … | `comorbidity_reporting` received an unknown `study_info` key |
+| `ValueError` | codes.csv has rows that are not in weights.csv | The tables in a `read_reporting` folder do not belong together, see [reporting](reporting.md) |
+| `FileNotFoundError` | 'weights.csv' not found in … | `read_reporting` folder lacks `weights.csv`, `codes.csv` or `hierarchy.csv` |
 | `UserWarning` | Implementation 'deyo' only uses ICD-9. Setting ICD version to 'icd9' | The implementation covers one ICD version only; your `icd_version` was replaced |
 | `UserWarning` | Implementation 'rcs' requires 'rcs_weights'. Overriding weights=… | `weights` other than the implementation's own for `rcs`, `uk_shmi`, `ahrq_icd9`, `ahrq_icd10` |
 | `UserWarning` | Codes with year(s) [2030] in column 'year' lie outside the transfer table (2015-2027) and are used unchanged | [ICD modification](icd-modification.md) for years the table does not cover |

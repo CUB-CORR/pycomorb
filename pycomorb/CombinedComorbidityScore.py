@@ -54,7 +54,7 @@ def CombinedComorbidityScore(
         pl.DataFrame: DataFrame containing ``id_col``, the calculated score column, and, when ``return_categories`` is ``True``, category indicators.
 
     Raises:
-        AssertionError: If required columns are missing.
+        ValueError: If required columns are missing.
     """
 
     # No mutual exclusion rules:

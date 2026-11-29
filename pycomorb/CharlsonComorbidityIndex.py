@@ -124,23 +124,21 @@ def CharlsonComorbidityIndex(
         pl.DataFrame: DataFrame containing ``id_col``, the ``"Charlson Age-Comorbidity Score"`` column, and, when ``return_categories`` is ``True``, category indicators and the ``"Age Score"`` column.
 
     Raises:
-        AssertionError: If ``implementation`` or ``weights`` is unsupported, or if required columns are missing.
+        ValueError: If ``implementation`` or ``weights`` is unsupported, or if required columns are missing.
     """
 
     icd_version = coerce_icd_version(icd_version, implementation, ICD9_ONLY, ICD10_ONLY)
 
     # Input validation specific to Charlson
-    assert implementation in DEFINITION_FILES, f"implementation must be one of: {list(DEFINITION_FILES)}."
-    assert weights in [
-        "charlson",
-        "schneeweiss",
-        "rcs",
-        "quan",
-        "uk_shmi",
-    ], "weights must be one of: 'charlson', 'schneeweiss', 'rcs', 'quan', or 'uk_shmi'."
-    assert age_col in df.columns, f"Column '{age_col}' (age) must be present in input DataFrame." # fmt: skip
+    if implementation not in DEFINITION_FILES:
+        raise ValueError(f"implementation must be one of: {list(DEFINITION_FILES)}.")
+    if weights not in ["charlson", "schneeweiss", "rcs", "quan", "uk_shmi"]:
+        raise ValueError("weights must be one of: 'charlson', 'schneeweiss', 'rcs', 'quan', or 'uk_shmi'.")
+    if age_col not in df.columns:
+        raise ValueError(f"Column '{age_col}' (age) must be present in input DataFrame.") # fmt: skip
     if implementation == "sokolowski":
-        assert year_col is not None and year_col in df.columns, "Implementation 'sokolowski' requires a 'year_col' column (ICD-10-GM catalogue year) in the input DataFrame." # fmt: skip
+        if year_col is None or year_col not in df.columns:
+            raise ValueError("Implementation 'sokolowski' requires a 'year_col' column (ICD-10-GM catalogue year) in the input DataFrame.") # fmt: skip
 
     # STEP 0: diagnoses are handled by CustomComorbidityIndex
 
@@ -251,7 +249,7 @@ def CharlsonComorbidity_10year_survival(
         pl.DataFrame: DataFrame with two columns: ``id_col`` and ``"10-year survival probability"``, calculated as ``0.983 ** exp(0.9 * CCI)`` from the age-adjusted Charlson score (Charlson et al. 1994).
 
     Raises:
-        AssertionError: If required columns are missing when ``precalculated_df`` is ``True``.
+        ValueError: If required columns are missing when ``precalculated_df`` is ``True``.
     """
 
     if not precalculated_df:
@@ -266,12 +264,10 @@ def CharlsonComorbidity_10year_survival(
             return_categories=False,
         )
     else:
-        assert (
-            FINAL_SCORE_COL_NAME in df.columns
-        ), f"Input DataFrame must contain column '{FINAL_SCORE_COL_NAME}'."
-        assert (
-            id_col in df.columns
-        ), f"Input DataFrame must contain column '{id_col}'."
+        if FINAL_SCORE_COL_NAME not in df.columns:
+            raise ValueError(f"Input DataFrame must contain column '{FINAL_SCORE_COL_NAME}'.")
+        if id_col not in df.columns:
+            raise ValueError(f"Input DataFrame must contain column '{id_col}'.")
 
     # Charlson et al. 1994: 10-year survival = 0.983 ^ exp(0.9 * CCI)
     return df.with_columns(

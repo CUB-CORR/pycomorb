@@ -156,8 +156,10 @@ def score_setup(score, implementation, weights, icd_version):
     spec = SCORES[score]
     implementation = implementation or spec["default"][0]
     weights = weights or spec["default"][1]
-    assert implementation in spec["files"], f"implementation must be one of: {list(spec['files'])}."  # fmt: skip
-    assert weights in spec["weight_refs"], f"weights must be one of: {list(spec['weight_refs'])}."  # fmt: skip
+    if implementation not in spec["files"]:
+        raise ValueError(f"implementation must be one of: {list(spec['files'])}.")  # fmt: skip
+    if weights not in spec["weight_refs"]:
+        raise ValueError(f"weights must be one of: {list(spec['weight_refs'])}.")  # fmt: skip
     weights = spec["own_weights"].get(implementation, weights)
     icd_version = spec["icd_version"].get(implementation, icd_version)
 
@@ -281,13 +283,16 @@ def comorbidity_reporting(
         tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]: ``template`` (domain, information), ``weights`` (row, category, weight), ``codes`` (row, category, icd_version, code; one row per ICD code) and ``hierarchy`` (severe, mild). ``row`` is the definition row a weight and its codes belong to.
 
     Raises:
-        AssertionError: If ``score``, ``implementation``, ``weights``, ``icd_version`` or a ``study_info`` key is not supported.
+        ValueError: If ``score``, ``implementation``, ``weights``, ``icd_version`` or a ``study_info`` key is not supported.
     """
 
     # Input validation
-    assert score in SCORES, f"score must be one of: {list(SCORES)}."  # fmt: skip
-    assert icd_version in ICD_PARTS, f"icd_version must be one of: {list(ICD_PARTS)}."  # fmt: skip
-    assert study_info.keys() <= STUDY_INFO.keys(), f"study_info keys must be among: {list(STUDY_INFO)}."  # fmt: skip
+    if score not in SCORES:
+        raise ValueError(f"score must be one of: {list(SCORES)}.")  # fmt: skip
+    if icd_version not in ICD_PARTS:
+        raise ValueError(f"icd_version must be one of: {list(ICD_PARTS)}.")  # fmt: skip
+    if not study_info.keys() <= STUDY_INFO.keys():
+        raise ValueError(f"study_info keys must be among: {list(STUDY_INFO)}.")  # fmt: skip
 
     # STEP 1: Collect what is needed to reproduce the score
     setup = score_setup(score, implementation, weights, icd_version)

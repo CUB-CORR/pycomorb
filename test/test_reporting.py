@@ -77,11 +77,11 @@ def test_returns_four_tables():
 
 
 def test_invalid_input():
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         comorbidity_reporting("charlson", data_source="x")
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         comorbidity_reporting("combined", "quan")
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         comorbidity_reporting("nope")
 
 
@@ -160,5 +160,5 @@ def test_software_version(monkeypatch):
 
 
 def test_invalid_icd_version():
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         comorbidity_reporting("charlson", icd_version="icd11")

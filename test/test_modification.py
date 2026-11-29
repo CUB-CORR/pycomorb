@@ -77,7 +77,7 @@ def test_modification_matches_transfer_table(fn, name, targets, valid):
 def test_modification_rejects_target_years_outside_the_table(fn, name, targets, valid):
     df = pl.DataFrame({"code": ["A00"], "year": [2020]})
     for bad in (valid[0] - 1, valid[-1] + 1):
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             fn(df, target_year=bad)
 
 
@@ -127,13 +127,13 @@ def test_modification_is_ignored_for_icd9():
 
 
 def test_modification_needs_year_col():
-    with pytest.raises(AssertionError, match="year"):
+    with pytest.raises(ValueError, match="year"):
         pc.comorbidity("charlson", ICD10.drop("year"), icd_modification="icd10gm")
 
 
 def test_null_year_with_modification_names_the_problem():
     d = ICD10.with_columns(pl.lit(None, dtype=pl.Int64).alias("year"))
-    with pytest.raises((AssertionError, ValueError), match="year"):
+    with pytest.raises(ValueError, match="year"):
         pc.comorbidity("charlson", d, icd_modification="icd10gm")
 
 

@@ -52,22 +52,27 @@ def get_icdmodification(
         pl.DataFrame: Input DataFrame with an additional ``f"icd_{target_year}"`` column containing mapped codes.
 
     Raises:
-        AssertionError: If required columns are missing or ICD codes do not match the expected format.
+        ValueError: If required columns are missing or ICD codes do not match the expected format.
     """
 
-    assert code_col in data.columns, f"Column '{code_col}' (ICD code) must be present in input DataFrame." # fmt: skip
-    assert year_col in data.columns, f"Column '{year_col}' (year) must be present in input DataFrame." # fmt: skip
+    if code_col not in data.columns:
+        raise ValueError(f"Column '{code_col}' (ICD code) must be present in input DataFrame.") # fmt: skip
+    if year_col not in data.columns:
+        raise ValueError(f"Column '{year_col}' (year) must be present in input DataFrame.") # fmt: skip
 
     table = pl.read_csv(transfer_file_path, null_values=["", " "], separator=",")
     table_years = [int(c) for c in table.columns]
-    assert target_year in table_years, f"Target year must be between {min(table_years)} and {max(table_years)}." # fmt: skip
+    if target_year not in table_years:
+        raise ValueError(f"Target year must be between {min(table_years)} and {max(table_years)}.") # fmt: skip
 
     data = check_code_dtype(data, code_col)
-    assert data[year_col].null_count() == 0, f"Column '{year_col}' (year) must not contain missing values when an ICD modification is applied." # fmt: skip
+    if data[year_col].null_count() != 0:
+        raise ValueError(f"Column '{year_col}' (year) must not contain missing values when an ICD modification is applied.") # fmt: skip
 
     # Validate and clean the unique (code, year) pairs only; the crosswalk is joined on the cleaned code
     pairs = data.select(code_col, year_col).unique().with_columns(clean_code_expr(code_col).alias("clean"))
-    assert pairs["clean"].filter(pairs["clean"] != "").str.contains(r"^[A-Z]").all(), f"All values in column '{code_col}' must start with an uppercase letter (A-Z)." # fmt: skip
+    if not pairs["clean"].filter(pairs["clean"] != "").str.contains(r"^[A-Z]").all():
+        raise ValueError(f"All values in column '{code_col}' must start with an uppercase letter (A-Z).") # fmt: skip
 
     # Unpivot the data to long format
     transfer_data = (
@@ -124,7 +129,7 @@ def get_icd10gm(
         pl.DataFrame: Input DataFrame with an additional ``f"icd_{target_year}"`` column containing mapped ICD-10-GM codes.
 
     Raises:
-        AssertionError: If ``target_year`` is outside the supported range or required columns are missing.
+        ValueError: If ``target_year`` is outside the supported range or required columns are missing.
     """
 
     # Load all transfer files into a dictionary of DataFrames
@@ -154,7 +159,7 @@ def get_icd10cm(
         pl.DataFrame: Input DataFrame with an additional ``f"icd_{target_year}"`` column containing mapped ICD-10-CM codes.
 
     Raises:
-        AssertionError: If ``target_year`` is outside the supported range or required columns are missing.
+        ValueError: If ``target_year`` is outside the supported range or required columns are missing.
     """
 
     # Load all transfer files into a dictionary of DataFrames

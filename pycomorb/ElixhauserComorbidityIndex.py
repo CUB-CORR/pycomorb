@@ -93,23 +93,19 @@ def ElixhauserComorbidityIndex(
         pl.DataFrame: DataFrame containing ``id_col``, the calculated score column, and, when ``return_categories`` is ``True``, category indicators.
 
     Raises:
-        AssertionError: If ``implementation`` or ``weights`` is outside the supported values, or if ``implementation="ahrq_icd10"`` and ``year_col`` is missing.
-        ValueError: If ``weights="ahrq"`` is used with ``icd_version="icd9_10"``.
+        ValueError: If ``implementation`` or ``weights`` is outside the supported values, or if ``implementation="ahrq_icd10"`` and ``year_col`` is missing, or if ``weights="ahrq"`` is used with ``icd_version="icd9_10"``.
     """
 
     icd_version = coerce_icd_version(icd_version, implementation, ICD9_ONLY, ICD10_ONLY)
 
     # Input validation specific to Elixhauser
-    assert implementation in DEFINITION_FILES, f"implementation must be one of: {list(DEFINITION_FILES)}."
-    assert weights in [
-        "van_walraven",
-        "thompson_30",
-        "thompson_29",
-        "ahrq",
-        "swiss",
-    ], "weights must be one of: 'van_walraven', 'thompson_30', 'thompson_29', 'ahrq', or 'swiss'."
+    if implementation not in DEFINITION_FILES:
+        raise ValueError(f"implementation must be one of: {list(DEFINITION_FILES)}.")
+    if weights not in ["van_walraven", "thompson_30", "thompson_29", "ahrq", "swiss"]:
+        raise ValueError("weights must be one of: 'van_walraven', 'thompson_30', 'thompson_29', 'ahrq', or 'swiss'.")
     if implementation == "ahrq_icd10":
-        assert year_col is not None and year_col in df.columns, "Implementation 'ahrq_icd10' requires a 'year_col' column (diagnosis year) in the input DataFrame." # fmt: skip
+        if year_col is None or year_col not in df.columns:
+            raise ValueError("Implementation 'ahrq_icd10' requires a 'year_col' column (ICD catalogue year) in the input DataFrame.") # fmt: skip
 
     # Determine weight column and score column names based on weights argument
     # AHRQ implementations always use their own AHRQ weights; icd_version

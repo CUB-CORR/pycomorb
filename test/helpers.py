@@ -48,8 +48,8 @@ CHARLSON, ELIXHAUSER, COMBINED, HFRS = (
     "HFRS Score",
 )
 ANY_VERSION = SCORES[:3]  # these accept icd9, icd10 and icd9_10; HFRS is ICD-10 only
-# Sub-scores use assert, the dispatcher uses ValueError
-BAD = (AssertionError, ValueError)
+# Input validation raises ValueError
+BAD = (ValueError,)
 
 
 def read(stem):
