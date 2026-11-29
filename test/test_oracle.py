@@ -193,16 +193,14 @@ def test_charlson_matches_oracle(impl, weights, ver):
         if weights == "uk_shmi":
             index = max(index, 0)
         age_score = age_points(age) if weights == "charlson" else 0
-        expected.append(
-            {
-                **present,
-                "Charlson Comorbidity Index": index,
-                "Age Score": age_score,
-                "Charlson Age-Comorbidity Score": index + age_score,
-            }
-        )
+        row = {**present, "Charlson Comorbidity Index": index}
+        if weights == "charlson":
+            row |= {"Age Score": age_score, "Charlson Age-Comorbidity Score": index + age_score}
+        expected.append(row)
     res = run_engine("charlson", patients, ver, implementation=impl, weights=weights)
     compare(res, expected)
+    # age points, and their columns, exist only for the Charlson weights
+    assert ("Age Score" in res.columns) == (weights == "charlson")
     assert any_category_hit(expected, CHARLSON_OUTPUTS)
 
 

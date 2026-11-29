@@ -109,10 +109,10 @@ def CharlsonComorbidityIndex(
     """Calculate the Charlson Comorbidity Index (CCI) using ICD codes and age.
 
     Args:
-        df (pl.DataFrame): Input data containing at least ``id_col``, ``code_col``, and ``age_col``.
+        df (pl.DataFrame): Input data containing at least ``id_col`` and ``code_col``, and ``age_col`` for ``weights="charlson"``.
         id_col (str, optional): Column name containing unique identifiers. Defaults to ``"id"``.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
-        age_col (str, optional): Column name containing patient ages (age points are only added for ``weights="charlson"``). Defaults to ``"age"``.
+        age_col (str, optional): Column name containing patient ages. Required, and used, only for ``weights="charlson"``, which adds age points. Defaults to ``"age"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels when ``icd_version`` is ``"icd9_10"``. Defaults to ``None``.
         year_col (str, optional): Column with each record's ICD catalogue year. Required when ``implementation`` is ``"sokolowski"`` (year-specific), ignored otherwise. Defaults to ``None``.
@@ -121,7 +121,7 @@ def CharlsonComorbidityIndex(
         return_categories (bool, optional): If ``True``, includes indicator columns for each CCI category. Defaults to ``False``.
 
     Returns:
-        pl.DataFrame: DataFrame containing ``id_col``, the ``"Charlson Age-Comorbidity Score"`` column, and, when ``return_categories`` is ``True``, category indicators and the ``"Age Score"`` column.
+        pl.DataFrame: DataFrame containing ``id_col``, the ``"Charlson Comorbidity Index"`` column, the ``"Charlson Age-Comorbidity Score"`` column (``weights="charlson"`` only), and, when ``return_categories`` is ``True``, category indicators and, for ``weights="charlson"``, the ``"Age Score"`` column.
 
     Raises:
         ValueError: If ``implementation`` or ``weights`` is unsupported, or if required columns are missing.
@@ -134,15 +134,53 @@ def CharlsonComorbidityIndex(
         raise ValueError(f"implementation must be one of: {list(DEFINITION_FILES)}.")
     if weights not in ["charlson", "schneeweiss", "rcs", "quan", "uk_shmi"]:
         raise ValueError("weights must be one of: 'charlson', 'schneeweiss', 'rcs', 'quan', or 'uk_shmi'.")
-    if age_col not in df.columns:
-        raise ValueError(f"Column '{age_col}' (age) must be present in input DataFrame.") # fmt: skip
     if implementation == "sokolowski":
         if year_col is None or year_col not in df.columns:
             raise ValueError("Implementation 'sokolowski' requires a 'year_col' column (ICD-10-GM catalogue year) in the input DataFrame.") # fmt: skip
 
-    # STEP 0: diagnoses are handled by CustomComorbidityIndex
+    # rcs/uk_shmi implementations always use their own matching weights
+    if implementation in ("rcs", "uk_shmi") and weights != implementation:
+        warnings.warn(
+            f"Implementation '{implementation}' requires '{implementation}_weights'. Overriding weights='{weights}' with '{implementation}_weights'.",
+            UserWarning,
+            stacklevel=2,
+        )
+        weights = implementation
 
-    # STEP 1: Calculate Age Score separately (on one age per patient, not per diagnosis row)
+    # Only the Charlson weights include age points; the other weightings define the score on the conditions alone
+    add_age = weights == "charlson"
+    if add_age and age_col not in df.columns:
+        raise ValueError(f"Column '{age_col}' (age) must be present in input DataFrame.") # fmt: skip
+
+    # STEP 1: Calculate Comorbidity Score (diagnoses are handled by CustomComorbidityIndex)
+    weight_col_name = f"{weights}_weights"
+
+    df_combined, mutual_exclusion_rules = weighted_definitions(
+        "CHARLSON", DEFINITION_FILES[implementation], implementation, CANONICAL_RULES
+    )
+
+    df_charlson = CustomComorbidityIndex(
+        df=df,
+        id_col=id_col,
+        code_col=code_col,
+        icd_version=icd_version,
+        icd_version_col=icd_version_col,
+        year_col=year_col if implementation == "sokolowski" else None,
+        definition_data=df_combined,
+        weight_col_name=weight_col_name,
+        score_col_name=SCORE_COL_NAME,
+        mutual_exclusion_rules=mutual_exclusion_rules,
+        return_categories=return_categories,
+    )
+
+    # UK SHMI: a negative Charlson Comorbidity Index is assigned a value of zero
+    if weights == "uk_shmi":
+        df_charlson = df_charlson.with_columns(pl.col(SCORE_COL_NAME).clip(lower_bound=0))
+
+    if not add_age:
+        return df_charlson
+
+    # STEP 2: Calculate Age Score separately (on one age per patient, not per diagnosis row)
     #  < 50: 0
     #  < 60: 1
     #  < 70: 2
@@ -168,45 +206,7 @@ def CharlsonComorbidityIndex(
         .select(id_col, "Age Score")
     )
 
-    # STEP 2: Calculate Comorbidity Score using generalized function
-    # Determine weight column and score column names based on weights argument
-    # rcs/uk_shmi implementations always use their own matching weights
-    if implementation in ("rcs", "uk_shmi") and weights != implementation:
-        warnings.warn(
-            f"Implementation '{implementation}' requires '{implementation}_weights'. Overriding weights='{weights}' with '{implementation}_weights'.",
-            UserWarning,
-            stacklevel=2,
-        )
-        weights = implementation
-    weight_col_name = f"{weights}_weights"
-
-    df_combined, mutual_exclusion_rules = weighted_definitions(
-        "CHARLSON", DEFINITION_FILES[implementation], implementation, CANONICAL_RULES
-    )
-
-    df_charlson = CustomComorbidityIndex(
-        df=df,
-        id_col=id_col,
-        code_col=code_col,
-        icd_version=icd_version,
-        icd_version_col=icd_version_col,
-        year_col=year_col if implementation == "sokolowski" else None,
-        definition_data=df_combined,
-        weight_col_name=weight_col_name,
-        score_col_name=SCORE_COL_NAME,
-        mutual_exclusion_rules=mutual_exclusion_rules,
-        return_categories=return_categories,
-    )
-
-    # UK SHMI: a negative Charlson Comorbidity Index is assigned a value of zero
-    if weights == "uk_shmi":
-        df_charlson = df_charlson.with_columns(pl.col(SCORE_COL_NAME).clip(lower_bound=0))
-
     # STEP 3: Combine Age Score and Comorbidity Score
-    # Only the Charlson weights include age points
-    if weights != "charlson":
-        age_scores = age_scores.with_columns(pl.lit(0).alias("Age Score"))
-
     df_charlson = df_charlson.join(
         age_scores, on=id_col, how="left", coalesce=True
     ).with_columns(

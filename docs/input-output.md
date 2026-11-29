@@ -10,7 +10,7 @@ One row per diagnosis, in long format:
 | 1 | E11.9 | 66 | 2012 |
 | 2 | C349 | 81 | 2010 |
 
-- `id_col` and `code_col` are required; `age_col` (Charlson) and `year_col` (year-specific implementations, [ICD modification](icd-modification.md)) only where the score needs them. Age and year repeat on every row of a patient.
+- `id_col` and `code_col` are required; `age_col` (Charlson with `weights="charlson"`) and `year_col` (year-specific implementations, [ICD modification](icd-modification.md)) only where the score needs them. Age and year repeat on every row of a patient.
 - **`year_col` is the year of the ICD catalogue the record was coded with.** It usually matches the year of the stay, but not always: ICD-10-CM editions change on 1 October, and ICD-10-GM editions on 1 January. Use the catalogue year where you know it. It must not contain missing values when it is used.
 - polars and pandas DataFrames are accepted. The result has the type of the input.
 - **Codes must be strings.** Numeric columns are rejected with a `ValueError`, because `250.1` and `"250.10"` are different ICD-9 codes. Categorical columns are converted.
@@ -27,7 +27,7 @@ One row per patient:
 
 | Score | Columns without `return_categories` | Added by `return_categories=True` |
 |---|---|---|
-| `charlson` | `id`, `Charlson Comorbidity Index`, `Charlson Age-Comorbidity Score` | one 0/1 column per category (before the index), `Age Score` |
+| `charlson` | `id`, `Charlson Comorbidity Index`, `Charlson Age-Comorbidity Score` (only with `weights="charlson"`) | one 0/1 column per category (before the index), `Age Score` (only with `weights="charlson"`) |
 | `elixhauser` | `id`, `Elixhauser Comorbidity Index` | one 0/1 column per category |
 | `combined` | `id`, `Combined Comorbidity Score` | one 0/1 column per category |
 | `hfrs` | `id`, `HFRS Score` | one 0/1 column per category |
@@ -35,7 +35,7 @@ One row per patient:
 
 </div>
 
-- The Charlson index is the sum of the category weights; the *Age-Comorbidity Score* adds the age points.
+- The Charlson index is the sum of the category weights; the *Age-Comorbidity Score* adds the age points. Only `weights="charlson"` has age points. For `schneeweiss`, `quan`, `rcs` and `uk_shmi` the result has just the index.
 - Patients without a matching code are kept, with all categories 0.
 - **The row order of the result is not the order of the input.** Sort or join on `id` if you need an order.
 
@@ -50,7 +50,7 @@ Invalid arguments or data raise a `ValueError`. A missing file in `read_reportin
 | `ValueError` | `score`, `implementation` or `weights` must be one of: …<br>Unknown score / icd_modification: … | The value is not one of the supported ones. The message lists them |
 | `ValueError` | icd_version must be one of: … | `icd_version` is not `icd9`, `icd10` or `icd9_10`; `hfrs` only accepts `icd10` |
 | `ValueError` | weights='ahrq' requires icd_version 'icd9' or 'icd10' | `weights="ahrq"` with `icd_version="icd9_10"` |
-| `ValueError` | Column '…' must be present … | A required column is missing: `id_col`, `code_col`, `age_col` (Charlson), `year_col` (year-specific implementations and ICD modification) or `icd_version_col` (`icd9_10`) |
+| `ValueError` | Column '…' must be present … | A required column is missing: `id_col`, `code_col`, `age_col` (Charlson with `weights="charlson"`), `year_col` (year-specific implementations and ICD modification) or `icd_version_col` (`icd9_10`) |
 | `ValueError` | Column 'year' (year) must not contain missing values … | Missing values in `year_col` for a year-specific implementation, a custom definition with a `year` column, or an ICD modification |
 | `ValueError` | Column 'code' must contain ICD codes as strings | Numeric code column |
 | `ValueError` | All values in column 'code' must start with an uppercase letter (A-Z) | ICD modification on codes that are not ICD-10 (e.g. ICD-9 codes with `icd_version="icd10"`) |

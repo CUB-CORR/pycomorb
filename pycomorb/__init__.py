@@ -72,7 +72,7 @@ def comorbidity(
         df (pl.DataFrame | pd.DataFrame): Input data containing at least ``id_col`` and ``code_col``. Additional columns such as ``age_col`` or ``year_col`` are required depending on the chosen score.
         id_col (str, optional): Column name containing unique identifiers. Defaults to ``"id"``.
         code_col (str, optional): Column name containing ICD codes. Defaults to ``"code"``.
-        age_col (str, optional): Column name containing patient ages (required for Charlson calculations). Defaults to ``"age"``.
+        age_col (str, optional): Column name containing patient ages (required for Charlson with ``weights="charlson"``, which adds age points; not used otherwise). Defaults to ``"age"``.
         year_col (str, optional): Column with each record's ICD catalogue year. Required for year-specific implementations (``sokolowski``, ``ahrq_icd10``) and ``icd_modification``, ignored otherwise. Defaults to ``"year"``.
         icd_version (str, optional): ICD version; one of ``"icd9"``, ``"icd10"``, or ``"icd9_10"``. Defaults to ``"icd10"``.
         icd_version_col (str, optional): Column name with ICD version labels (required for ``"icd9_10"`` inputs). Defaults to ``None``.
@@ -91,7 +91,7 @@ def comorbidity(
         pl.DataFrame | pd.DataFrame: DataFrame containing the calculated score and, when ``return_categories`` is ``True``, the category indicators. If the input was a pandas DataFrame, the output matches that type.
 
     Raises:
-        ValueError: If the requested ``score`` or ``icd_modification`` is not supported, if ``icd_modification`` is combined with a year-specific implementation (``sokolowski``, ``ahrq_icd10``), or if a Charlson calculation lacks ``age_col``.
+        ValueError: If the requested ``score`` or ``icd_modification`` is not supported, if ``icd_modification`` is combined with a year-specific implementation (``sokolowski``, ``ahrq_icd10``), or if a Charlson calculation with ``weights="charlson"`` lacks ``age_col``.
 
     Examples:
         Compute a Charlson score with category indicators and automatic ICD-10-GM harmonization:
@@ -149,8 +149,6 @@ def comorbidity(
         "charlsoncomorbidityindex",
         "charlson_comorbidity_index",
     ):
-        if age_col not in df.columns:
-            raise ValueError(f"Column '{age_col}' (age) must be present in input DataFrame for Charlson calculation.") # fmt: skip
         return_df = CharlsonComorbidityIndex(
             df=df,
             id_col=id_col,

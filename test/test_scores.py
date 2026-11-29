@@ -85,7 +85,7 @@ def test_charlson_published_weights():
                 "charlson", patient([code]), weights=weights, return_categories=True
             )
             assert res[category][0] == 1, category
-            assert res[CHARLSON][0] == expected, (category, weights)
+            assert res["Charlson Comorbidity Index"][0] == expected, (category, weights)
 
 
 def test_elixhauser_van_walraven_weights():
@@ -136,13 +136,25 @@ def test_charlson_mutual_exclusion_keeps_more_severe(codes, expected):
 def test_rcs_counts_conditions_without_age():
     df = patient(["I21.0", "J44.9"], age=85)
     res = pc.comorbidity("charlson", df, implementation="rcs", weights="rcs")
-    assert res[CHARLSON][0] == 2
+    assert res["Charlson Comorbidity Index"][0] == 2
 
 
-@pytest.mark.parametrize("weights,age_points", [("charlson", 4), ("schneeweiss", 0), ("quan", 0), ("rcs", 0), ("uk_shmi", 0)])
-def test_age_points_only_with_charlson_weights(weights, age_points):
-    res = quiet("charlson", patient(["Z00.0"], age=85), weights=weights, return_categories=True)
-    assert res["Age Score"][0] == age_points
+def test_age_points_with_charlson_weights():
+    res = quiet("charlson", patient(["Z00.0"], age=85), return_categories=True)
+    assert res["Age Score"][0] == 4
+
+
+@pytest.mark.parametrize("weights", ["schneeweiss", "quan", "rcs", "uk_shmi"])
+def test_no_age_points_and_no_age_column_needed_for_other_weights(weights):
+    df = patient(["I21.0"], age=85).drop("age")
+    res = quiet("charlson", df, weights=weights, return_categories=True)
+    assert "Charlson Comorbidity Index" in res.columns
+    assert not {"Age Score", "Charlson Age-Comorbidity Score"} & set(res.columns)
+
+
+def test_age_column_is_required_for_charlson_weights():
+    with pytest.raises(ValueError, match="age"):
+        pc.comorbidity("charlson", patient(["I21.0"], age=85).drop("age"))
 
 
 def test_uk_shmi_negative_total_is_floored():

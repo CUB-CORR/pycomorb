@@ -66,11 +66,11 @@ def test_charlson_matrix(version, impl, w):
         "charlson", version, implementation=impl, weights=w, return_categories=True
     )
     check_ok(res, version)
-    assert {
-        "Charlson Age-Comorbidity Score",
-        "Charlson Comorbidity Index",
-        "Age Score",
-    } <= set(res.columns)
+    assert "Charlson Comorbidity Index" in res.columns
+    # only the Charlson weights add age points
+    with_age = (impl if impl in ("rcs", "uk_shmi") else w) == "charlson"
+    age_columns = {"Charlson Age-Comorbidity Score", "Age Score"}
+    assert age_columns & set(res.columns) == (age_columns if with_age else set())
     assert warned or not coerced(impl, version)
 
 

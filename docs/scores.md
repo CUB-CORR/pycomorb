@@ -6,7 +6,7 @@
 
 | `score` | Aliases | Output column | Default `implementation` | Default `weights` |
 |---|---|---|---|---|
-| `charlson` | `cci`, `charlsoncomorbidityindex`, `charlson_comorbidity_index` | `Charlson Age-Comorbidity Score` | `quan` | `charlson` |
+| `charlson` | `cci`, `charlsoncomorbidityindex`, `charlson_comorbidity_index` | `Charlson Age-Comorbidity Score` with `weights="charlson"`, otherwise `Charlson Comorbidity Index` | `quan` | `charlson` |
 | `elixhauser` | `eci`, `elixhausercomorbidityindex`, `elixhauser_comorbidity_index` | `Elixhauser Comorbidity Index` | `quan` | `van_walraven` |
 | `combined` | `ccs`, `gagne`, `combinedcomorbidityscore`, `combined_comorbidity_score` | `Combined Comorbidity Score` | none | none |
 | `hfrs` | `hospitalfrailtyriskscore`, `hospital_frailty_risk_score` | `HFRS Score` | none | none |
@@ -21,10 +21,10 @@ Options shared by all scores:
 | Argument | Default | Meaning |
 |---|---|---|
 | `id_col`, `code_col` | `"id"`, `"code"` | Patient identifier and ICD code columns (one row per patient and code) |
-| `age_col` | `"age"` | Age in years. Required for `charlson` only |
+| `age_col` | `"age"` | Age in years. Required only for `charlson` with `weights="charlson"` |
 | `year_col` | `"year"` | ICD catalogue year of each record. Required for the year-specific implementations below and for [ICD modification](icd-modification.md) |
 | `icd_version` | `"icd10"` | `"icd9"`, `"icd10"` or `"icd9_10"` (the latter needs `icd_version_col` with the values `"ICD-9"` / `"ICD-10"` per row) |
-| `return_categories` | `False` | Also return one 0/1 column per category (and `Age Score` for Charlson) |
+| `return_categories` | `False` | Also return one 0/1 column per category (and `Age Score` for `weights="charlson"`) |
 
 </div>
 
@@ -32,7 +32,7 @@ If the chosen `implementation` covers only one ICD version, `icd_version` is swi
 
 ## Charlson Comorbidity Index
 
-Score = sum of category weights + age points. The original index is [Charlson 1987](references.md#charlson1987) (see also [Charlson 1994](references.md#charlson1994)). Age points are 0 (<50), 1 (50–59), 2 (60–69), 3 (70–79), 4 (≥80) and are added for `weights="charlson"` only. `schneeweiss`, `quan`, `rcs` and `uk_shmi` define no age points; the implementations (code lists) never define age points themselves. A patient's age is the highest value in their rows; a missing age gives 0 points.
+Score = sum of category weights + age points. The original index is [Charlson 1987](references.md#charlson1987) (see also [Charlson 1994](references.md#charlson1994)). Age points are 0 (<50), 1 (50–59), 2 (60–69), 3 (70–79), 4 (≥80) and are added for `weights="charlson"` only. `schneeweiss`, `quan`, `rcs` and `uk_shmi` define no age points; the implementations (code lists) never define age points themselves. A patient's age is the highest value in their rows; a missing age gives 0 points. Without age points, only the `Charlson Comorbidity Index` column is returned, and `age_col` is not needed.
 
 Hierarchy: *diabetes with chronic complication* replaces *diabetes without*, *moderate or severe liver disease* replaces *mild liver disease*, and *metastatic solid tumor* replaces *any malignancy*.
 
