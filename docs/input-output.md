@@ -11,6 +11,7 @@ One row per diagnosis, in long format:
 | 2 | C349 | 81 | 2010 |
 
 - `id_col` and `code_col` are required; `age_col` (Charlson) and `year_col` (year-specific implementations, [ICD modification](icd-modification.md)) only where the score needs them. Age and year repeat on every row of a patient.
+- **`year_col` is the year of the ICD catalogue the record was coded with.** It usually matches the year of the stay, but not always: ICD-10-CM editions change on 1 October, and ICD-10-GM editions on 1 January. Use the catalogue year where you know it. It must not contain missing values when it is used.
 - polars and pandas DataFrames are accepted. The result has the type of the input.
 - **Codes must be strings.** Numeric columns are rejected with a `ValueError`, because `250.1` and `"250.10"` are different ICD-9 codes. Categorical columns are converted.
 
