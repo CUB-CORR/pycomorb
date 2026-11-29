@@ -79,6 +79,12 @@ def test_missing_weight_column(tmp_path):
         pc.comorbidity("custom", ICD10, definition_data=f)
 
 
+def test_missing_category_column(tmp_path):
+    f = write(tmp_path, DEFS.drop("category"))
+    with pytest.raises(ValueError, match="category"):
+        pc.comorbidity("custom", ICD10, definition_data=f)
+
+
 def test_mutual_exclusion(tmp_path):
     f = write(
         tmp_path,

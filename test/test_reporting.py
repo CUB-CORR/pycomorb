@@ -83,6 +83,8 @@ def test_invalid_input():
         comorbidity_reporting("combined", "quan")
     with pytest.raises(ValueError):
         comorbidity_reporting("nope")
+    with pytest.raises(ValueError, match="weights"):
+        comorbidity_reporting("charlson", weights="nope")
 
 
 @pytest.mark.parametrize(

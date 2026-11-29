@@ -81,6 +81,16 @@ def test_modification_rejects_target_years_outside_the_table(fn, name, targets, 
             fn(df, target_year=bad)
 
 
+def test_modification_requires_the_code_column():
+    with pytest.raises(ValueError, match="code"):
+        get_icd10gm(pl.DataFrame({"year": [2020]}), target_year=2023)
+
+
+def test_modification_rejects_codes_without_a_letter():
+    with pytest.raises(ValueError, match="uppercase"):
+        get_icd10cm(pl.DataFrame({"code": ["250.1"], "year": [2020]}), target_year=2023)
+
+
 # --- through comorbidity() ------------------------------------------------------------
 
 

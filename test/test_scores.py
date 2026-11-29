@@ -181,3 +181,10 @@ def test_ten_year_survival_from_codes():
     res = CharlsonComorbidity_10year_survival(patient(["Z00.0"], age=30))
     assert res.columns == ["id", "10-year survival probability"]
     assert res["10-year survival probability"][0] == 0.983  # CCI 0
+
+
+def test_ten_year_survival_needs_the_score_and_id_columns():
+    with pytest.raises(ValueError, match="Charlson Age-Comorbidity Score"):
+        CharlsonComorbidity_10year_survival(pl.DataFrame({"id": [1]}), precalculated_df=True)
+    with pytest.raises(ValueError, match="'id'"):
+        CharlsonComorbidity_10year_survival(pl.DataFrame({CHARLSON: [1]}), precalculated_df=True)
