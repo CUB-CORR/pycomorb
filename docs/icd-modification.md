@@ -65,3 +65,5 @@ A target year outside the supported range raises an `AssertionError`.
 ## Year-specific implementations
 
 `charlson` with `implementation="sokolowski"` and `elixhauser` with `implementation="ahrq_icd10"` have mappings that themselves depend on the year of the code, so they need `year_col` even without `icd_modification`.
+
+Combining them with `icd_modification` raises a `ValueError`: the crosswalk maps codes to one target year, while these implementations choose their code list by each record's own year.

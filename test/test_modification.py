@@ -101,13 +101,13 @@ def test_default_target_year_is_valid_for_each_modification(mod):
 def test_year_specific_variants_run_for_catalogue_years(year):
     codes = ["I50.0", "E11.65"]
     df = patient(codes, age=60, year=year).with_columns(pl.Series("id", [1, 2]))
-    gm = dict(implementation="sokolowski", icd_modification="icd10gm")
-    cm = dict(implementation="ahrq_icd10", weights="ahrq", icd_modification="icd10cm")
+    gm = dict(implementation="sokolowski")
+    cm = dict(implementation="ahrq_icd10", weights="ahrq")
     with warnings.catch_warnings():
-        # years inside both transfer tables must not warn
+        # catalogue years must not warn
         warnings.simplefilter("error")
         for score, kw in (("charlson", gm), ("elixhauser", cm)):
-            res = pc.comorbidity(score, df, icd_modification_target_year=year, **kw)
+            res = pc.comorbidity(score, df, **kw)
             assert res.height == 2
 
 

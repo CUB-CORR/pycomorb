@@ -130,6 +130,10 @@ def comorbidity(
     if is_pandas:
         df = pl.from_pandas(df)
 
+    # year-specific implementations already select their code list by year
+    if icd_modification is not None and implementation in ("sokolowski", "ahrq_icd10"):
+        raise ValueError(f"icd_modification cannot be combined with the year-specific implementation '{implementation}'; it already selects its code list by year_col.") # fmt: skip
+
     # apply ICD modification if requested
     if icd_modification is not None and "10" in icd_version:
         version_col = icd_version_col if icd_version == "icd9_10" else None

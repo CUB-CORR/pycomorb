@@ -146,3 +146,9 @@ def test_null_year_is_rejected_for_year_specific_implementations(to_frame):
     d = ICD10.with_columns(year=pl.when(pl.int_range(pl.len()) == 0).then(None).otherwise(pl.col("year")))
     with pytest.raises(BAD):
         pc.comorbidity("charlson", to_frame(d), implementation="sokolowski")
+
+
+@pytest.mark.parametrize("score,impl,mod", [("charlson", "sokolowski", "icd10gm"), ("elixhauser", "ahrq_icd10", "icd10cm")])
+def test_icd_modification_rejected_with_year_specific_implementation(score, impl, mod, to_frame):
+    with pytest.raises(ValueError, match="year-specific"):
+        pc.comorbidity(score, to_frame(ICD10), implementation=impl, icd_modification=mod)
